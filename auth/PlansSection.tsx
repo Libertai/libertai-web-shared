@@ -12,6 +12,7 @@ import {
 } from "./use-payments";
 import { ImmediateExecutionConsent } from "./payment/ImmediateExecutionConsent";
 import { useAccountStore } from "./account";
+import { isPaygPlan } from "./plan";
 import { formatMoney } from "../lib/utils";
 
 // Marketing copy per paid tier (Free is the default — reached via "Cancel subscription", not a card).
@@ -47,7 +48,7 @@ const CURRENCY_SYMBOL: Record<string, string> = { USD: "$", EUR: "€" };
  * to the hosted checkout, not after. */
 type ConfirmAction = { kind: "subscribe" | "upgrade" | "downgrade" | "cancel" | "restart"; tier?: string };
 
-export function PlansSection({ onRequireAuth }: { onRequireAuth?: () => void } = {}) {
+export function PlansSection({ onRequireAuth, onTopUp }: { onRequireAuth?: () => void; onTopUp?: () => void } = {}) {
 	const { data: subscription } = useSubscription();
 	const { data: tiers } = useTiers();
 	const { data: providers } = usePaymentProviders();
@@ -181,6 +182,22 @@ export function PlansSection({ onRequireAuth }: { onRequireAuth?: () => void } =
 				Switch to <span className="capitalize">{confirm?.tier}</span>?
 			</>
 		);
+
+	// Signed-in users wait for their subscription: rendering tier cards before it loads would
+	// offer plans to accounts that cannot subscribe.
+	if (isAuthenticated && !subscription) return null;
+	if (isPaygPlan(subscription?.tier)) {
+		return (
+			<div className="rounded-xl border p-4 flex items-center justify-between gap-3 flex-wrap">
+				<p className="text-sm text-muted-foreground">This account is billed in credits only.</p>
+				{onTopUp && (
+					<Button size="sm" onClick={onTopUp}>
+						Top up
+					</Button>
+				)}
+			</div>
+		);
+	}
 
 	return (
 		<div className="flex flex-col space-y-4">

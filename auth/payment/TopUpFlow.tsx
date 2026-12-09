@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "../../ui/button";
 import { usePaymentProviders, useSubscription } from "../use-payments";
 import { useAccountStore } from "../account";
+import { isPaygPlan } from "../plan";
 import { PaymentStage } from "./PaymentStage";
 import { TopUpAmountInput } from "./TopUpAmountInput";
 import { CardTopUp } from "./CardTopUp";
@@ -49,7 +50,11 @@ export function TopUpFlow({ onDone }: Readonly<TopUpFlowProps>) {
 		<div className="max-w-2xl mx-auto px-4 py-8">
 			<div className="mb-6">
 				<h1 className="text-2xl font-bold">Buy credits</h1>
-				<p className="text-sm text-muted-foreground mt-1">Credits are used once your plan allowance runs out.</p>
+				<p className="text-sm text-muted-foreground mt-1">
+					{isPaygPlan(subscription?.tier)
+						? "All usage is billed from your credits."
+						: "Credits are used once your plan allowance runs out."}
+				</p>
 			</div>
 
 			{isCardOnly && fiatProviderId ? (

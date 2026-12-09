@@ -15,6 +15,7 @@ import {
 	upgradePaymentsUpgradePost,
 } from "../inference-sdk";
 import { useAccountStore } from "./account";
+import { PAYG_TIER, isPaygPlan } from "./plan";
 
 const unwrap = <T>(response: { data?: T; error?: unknown }, fallback: string): T => {
 	if (response.error) {
@@ -91,17 +92,27 @@ export function useSubscription(options?: { refetchInterval?: number | false }) 
 
 /** Plan state derived from the subscription + tier list: the effective tier, and whether a higher
  * tier exists (so the UI can show an Upgrade affordance only when it's actionable). */
-export function useCanUpgrade(): { loading: boolean; tier: string; isFree: boolean; canUpgrade: boolean } {
+export function useCanUpgrade(): {
+	loading: boolean;
+	tier: string;
+	isFree: boolean;
+	canUpgrade: boolean;
+	isPayg: boolean;
+} {
 	const { data: subscription } = useSubscription();
 	const { data: tiers } = useTiers();
+	// Checked before the no-subscription => "free" coercion below, which would mask it.
+	if (subscription && isPaygPlan(subscription.tier)) {
+		return { loading: false, tier: PAYG_TIER, isFree: false, canUpgrade: false, isPayg: true };
+	}
 	if (!subscription || !tiers || tiers.length === 0) {
-		return { loading: true, tier: subscription?.tier ?? "free", isFree: true, canUpgrade: false };
+		return { loading: true, tier: subscription?.tier ?? "free", isFree: true, canUpgrade: false, isPayg: false };
 	}
 	const order = tiers.map((t) => t.name);
 	const tier = subscription.has_subscription ? (subscription.tier ?? "free") : "free";
 	const currentIdx = order.indexOf(tier);
 	const canUpgrade = currentIdx > -1 && currentIdx < order.length - 1;
-	return { loading: false, tier, isFree: tier === "free", canUpgrade };
+	return { loading: false, tier, isFree: tier === "free", canUpgrade, isPayg: false };
 }
 
 /** Billing actions. Checkout flows redirect the browser to the provider's hosted page. */

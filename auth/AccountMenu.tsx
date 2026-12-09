@@ -70,13 +70,13 @@ export function AccountMenu({
 	const isAuthenticated = useAccountStore((state) => state.isAuthenticated);
 	const me = useAccountStore((state) => state.me) as Me;
 	const logout = useAccountStore((state) => state.logout);
-	const { loading: planLoading, tier, isFree, canUpgrade } = useCanUpgrade();
+	const { loading: planLoading, tier, isFree, canUpgrade, isPayg } = useCanUpgrade();
 
-	const planLabel = planLoading ? null : isFree ? "Free" : `${tier} plan`;
+	const planLabel = planLoading || isPayg ? null : isFree ? "Free" : `${tier} plan`;
 	const showUpgrade = !!onUpgrade && canUpgrade;
 	// On the top tier there's nothing to upgrade to, but the plans page must stay reachable
-	// (manage/downgrade/cancel) — show a neutral "Plans" item instead.
-	const showPlans = !!onUpgrade && !canUpgrade && !planLoading;
+	// (manage/downgrade/cancel) — show a neutral "Plans" item instead. Payg accounts have no plans.
+	const showPlans = !!onUpgrade && !canUpgrade && !planLoading && !isPayg;
 	const handleUpgrade = () => {
 		onAction?.();
 		onUpgrade?.();

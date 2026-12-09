@@ -18,6 +18,7 @@ export {
 	useWalletChains,
 } from "./use-payments";
 export { AllowanceBar } from "./AllowanceBar";
+export { PAYG_TIER, isPaygPlan } from "./plan";
 export { PlansSection } from "./PlansSection";
 export { PaymentStage } from "./payment/PaymentStage";
 export { PaymentMethodSelector, type PaymentMethod } from "./payment/PaymentMethodSelector";

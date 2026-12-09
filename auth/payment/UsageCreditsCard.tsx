@@ -20,7 +20,7 @@ interface UsageCreditsCardProps {
 
 export function UsageCreditsCard({ balance, description, onUpgrade, onBuyCredits }: Readonly<UsageCreditsCardProps>) {
 	// On the top tier there's nothing to upgrade to — hide the button.
-	const { canUpgrade } = useCanUpgrade();
+	const { canUpgrade, isPayg } = useCanUpgrade();
 	// Cap row only renders authenticated (chat /usage shows this card signed-out).
 	const isAuthenticated = useAccountStore((state) => state.isAuthenticated);
 	const { data: subscription } = useSubscription();
@@ -93,8 +93,9 @@ export function UsageCreditsCard({ balance, description, onUpgrade, onBuyCredits
 					<DialogHeader>
 						<DialogTitle>Monthly spend cap</DialogTitle>
 						<DialogDescription>
-							Maximum usage credits spent per month once your plan allowance runs out. Set 0 to never spend beyond your
-							plan, or leave empty for no limit.
+							{isPayg
+								? "Maximum credits spent per month. Leave empty for no limit."
+								: "Maximum usage credits spent per month once your plan allowance runs out. Set 0 to never spend beyond your plan, or leave empty for no limit."}
 						</DialogDescription>
 					</DialogHeader>
 					<Input
