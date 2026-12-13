@@ -20,6 +20,10 @@ export const waitForBaseTransaction = async (
 				return receipt;
 			}
 
+			if (receipt && receipt.status === "reverted") {
+				throw new Error("Transaction reverted");
+			}
+
 			// Wait before next attempt
 			await new Promise((resolve) => setTimeout(resolve, 3000));
 		} catch (_error) {
