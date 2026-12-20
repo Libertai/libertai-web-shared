@@ -11,25 +11,27 @@ export const waitForBaseTransaction = async (
 ) => {
 	const rpcClient = getRpcClient({ client, chain: base });
 	for (let i = 0; i < maxAttempts; i++) {
+		let receipt: Awaited<ReturnType<typeof eth_getTransactionReceipt>> | undefined;
 		try {
-			const receipt = await eth_getTransactionReceipt(rpcClient, {
+			receipt = await eth_getTransactionReceipt(rpcClient, {
 				hash: transactionHash,
 			});
-
-			if (receipt && receipt.status === "success") {
-				return receipt;
-			}
-
-			if (receipt && receipt.status === "reverted") {
-				throw new Error("Transaction reverted");
-			}
-
-			// Wait before next attempt
-			await new Promise((resolve) => setTimeout(resolve, 3000));
 		} catch (_error) {
 			// Receipt might not be available yet
 			await new Promise((resolve) => setTimeout(resolve, 3000));
+			continue;
 		}
+
+		if (receipt && receipt.status === "success") {
+			return receipt;
+		}
+
+		if (receipt && receipt.status === "reverted") {
+			throw new Error("Transaction reverted");
+		}
+
+		// Wait before next attempt
+		await new Promise((resolve) => setTimeout(resolve, 3000));
 	}
 	throw new Error("Transaction confirmation timeout");
 };

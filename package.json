@@ -5,9 +5,10 @@
   "description": "Shared frontend code for LibertAI web apps (auth store, LoginPanel, inference SDK). Consumed as source via a git submodule + Vite alias — not built or published.",
   "type": "module",
   "scripts": {
-    "gen:sdk": "openapi-ts --file openapi-ts.config.ts"
+    "gen:sdk": "openapi-ts --file openapi-ts.config.ts",
+    "test": "vitest run"
   },
-  "//": "Runtime deps are PEER deps (provided by the consuming app). devDependencies are codegen-only: install here (`pnpm install`) solely to regenerate the inference SDK via `pnpm gen:sdk`.",
+  "//": "Runtime deps are PEER deps (provided by the consuming app). devDependencies are codegen/test-only: install here (`pnpm install`) to regenerate the inference SDK via `pnpm gen:sdk` or run unit tests via `pnpm test`.",
   "peerDependencies": {
     "@coral-xyz/anchor": "*",
     "@tanstack/react-query": "*",
@@ -36,6 +37,7 @@
   "devDependencies": {
     "@hey-api/openapi-ts": "0.98.2",
     "prettier": "^3.8.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   }
 }
